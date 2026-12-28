@@ -1,0 +1,28 @@
+const h=document.getElementById('topo');let y=scrollY;
+addEventListener('scroll',()=>{h.classList.toggle('hide',scrollY>y&&scrollY>140);y=scrollY},{passive:true});
+const b=document.getElementById('burger'),n=document.getElementById('menu');
+b.onclick=()=>{const o=n.classList.toggle('open');b.setAttribute('aria-expanded',o)};
+n.addEventListener('click',()=>n.classList.remove('open'));
+const lb=document.getElementById('lightbox'),li=lb.querySelector('img'),fe=document.getElementById('fechar');
+const fotos=[...document.querySelectorAll('.galeria button')];
+const prev=document.getElementById('lb-prev'),next=document.getElementById('lb-next'),contador=document.getElementById('lb-contador');
+let last,atual=0;
+const mostrar=i=>{atual=(i+fotos.length)%fotos.length;const x=fotos[atual];li.src=x.dataset.full;li.alt=x.querySelector('img')?.alt||'Foto ampliada';contador.textContent=(atual+1)+' / '+fotos.length;
+[fotos[(atual+1)%fotos.length],fotos[(atual-1+fotos.length)%fotos.length]].forEach(y=>{const im=new Image();im.src=y.dataset.full})};
+fotos.forEach((x,i)=>x.onclick=()=>{last=x;mostrar(i);lb.hidden=false;document.body.style.overflow='hidden';fe.focus()});
+const close=()=>{lb.hidden=true;li.removeAttribute('src');document.body.style.overflow='';last&&last.focus()};
+fe.onclick=close;prev.onclick=e=>{e.stopPropagation();mostrar(atual-1)};next.onclick=e=>{e.stopPropagation();mostrar(atual+1)};
+lb.onclick=e=>{if(e.target===lb)close()};
+addEventListener('keydown',e=>{if(lb.hidden)return;if(e.key==='Escape')close();else if(e.key==='ArrowLeft')mostrar(atual-1);else if(e.key==='ArrowRight')mostrar(atual+1)});
+let tx=null,ty=null;
+lb.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+lb.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=ty=null;
+if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.4)mostrar(atual+(dx<0?1:-1))},{passive:true});
+const d=document.querySelector('input[name=data]');d.min=new Date().toISOString().slice(0,10);
+document.getElementById('form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
+const data=new Date(f.get('data')+'T12:00').toLocaleDateString('pt-BR');
+const msg=`Olá! Sou ${f.get('nome')}. Quero um orçamento do Silva's Festas e Eventos para ${f.get('tipo').toLowerCase()} no dia ${data}${f.get('convidados')?`, para cerca de ${f.get('convidados')} convidados`:''}.`;
+open('https://wa.me/5521993720925?text='+encodeURIComponent(msg),'_blank','noopener')};
+
+const flutuante=document.querySelector('.float');
+new IntersectionObserver(es=>es.forEach(en=>flutuante.classList.toggle('oculto',en.isIntersecting)),{threshold:.12}).observe(document.getElementById('orcamento'));
